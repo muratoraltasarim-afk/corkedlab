@@ -1192,7 +1192,7 @@ let sirVar=null;
 function sirYokla(){ sirBagla().then(async ok=>{ let y=ok; if(ok&&!SIR_URL){ try{ const u=await window.claude.use('user'); if(u&&(await u.can('data.write'))===false) y=false; }catch(e){} } sirVar=y; if(!y){ const b=document.getElementById('hSr'); if(b) b.hidden=true; } }); }
 /* Claude dışındaki yayın (yayin/index.html): SIR_URL doluysa sıralama Firebase Realtime Database'e REST ile yazılır/okunur.
    Kimlik cihazda üretilen rastgele bir dizgidir (karisimlab-kimlik); yalnız takma ad ve puanlar gider. Claude içindeki yayında SIR_URL boştur. */
-const SIR_URL='';
+const SIR_URL='https://corked-lab-default-rtdb.europe-west1.firebasedatabase.app';
 function sirKimlik(){ let k=''; try{ k=localStorage.getItem('karisimlab-kimlik')||''; }catch(e){} if(k.length<16){ const h='abcdefghijklmnopqrstuvwxyz0123456789'; let r=''; const z=new Uint8Array(20); try{ crypto.getRandomValues(z); }catch(e){ for(let i=0;i<20;i++) z[i]=Math.floor(Math.random()*256); } for(let i=0;i<20;i++) r+=h[z[i]%36]; k='c'+r; sakla('kimlik',k); } return k; }
 const SIR_FB={ doc:yol=>({ set:async d=>{ const r=await fetch(SIR_URL+'/'+yol+'.json',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(d)}); if(!r.ok) throw new Error('yaz'); } }),
   collection:ad=>({ limit:n=>({ get:async()=>{ const r=await fetch(SIR_URL+'/'+ad+'.json'); if(!r.ok) throw new Error('oku'); const o=(await r.json())||{}; return {docs:Object.keys(o).slice(0,n*4).map(id=>({id,data:()=>o[id]}))}; } }) }) };
